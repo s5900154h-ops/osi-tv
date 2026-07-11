@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OshiTV - 録画管理</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>📼 録画管理</h1>
+</header>
+
+<nav>
+    <a href="index.html">🏠 ホーム</a>
+    <a href="artists.html">⭐ 推し</a>
+    <a href="schedule.html">📺 出演予定</a>
+    <a href="recording.html">📼 録画</a>
+</nav>
+
+<main>
+
+<section class="card">
+
+```
+<h2>録画予定を登録</h2>
+
+<input type="text" id="recordTitle" placeholder="番組名">
+
+<input type="datetime-local" id="recordTime">
+
+<button onclick="addRecording()">
+    登録
+</button>
+```
+
+</section>
+
+<section class="card">
+
+```
+<h2>録画一覧</h2>
+
+<ul id="recordingList"></ul>
+```
+
+</section>
+
+</main>
+
+<script>
+
+function loadRecordings(){
+
+    const recordings =
+        JSON.parse(localStorage.getItem("recordings")) || [];
+
+    const list =
+        document.getElementById("recordingList");
+
+    list.innerHTML = "";
+
+    if(recordings.length === 0){
+
+        list.innerHTML =
+        "<li>まだ録画予定がありません</li>";
+
+        return;
+    }
+
+    recordings.forEach((item,index)=>{
+
+        const li =
+            document.createElement("li");
+
+        li.innerHTML =
+        `
+        <label>
+            <input
+                type="checkbox"
+                ${item.watched ? "checked" : ""}
+                onchange="toggleWatched(${index})"
+            >
+            <strong>${item.title}</strong>
+        </label>
+        <br>
+        ${item.time}
+        <br>
+        <button onclick="deleteRecording(${index})">
+            削除
+        </button>
+        `;
+
+        list.appendChild(li);
+
+    });
+
+}
+
+function addRecording(){
+
+    const title =
+        document.getElementById("recordTitle").value;
+
+    const time =
+        document.getElementById("recordTime").value;
+
+    if(!title){
+        return;
+    }
+
+    const recordings =
+        JSON.parse(localStorage.getItem("recordings")) || [];
+
+    recordings.push({
+        title,
+        time,
+        watched:false
+    });
+
+    localStorage.setItem(
+        "recordings",
+        JSON.stringify(recordings)
+    );
+
+    document.getElementById("recordTitle").value = "";
+    document.getElementById("recordTime").value = "";
+
+    loadRecordings();
+
+}
+
+function toggleWatched(index){
+
+    const recordings =
+        JSON.parse(localStorage.getItem("recordings")) || [];
+
+    recordings[index].watched =
+        !recordings[index].watched;
+
+    localStorage.setItem(
+        "recordings",
+        JSON.stringify(recordings)
+    );
+
+}
+
+function deleteRecording(index){
+
+    const recordings =
+        JSON.parse(localStorage.getItem("recordings")) || [];
+
+    recordings.splice(index,1);
+
+    localStorage.setItem(
+        "recordings",
+        JSON.stringify(recordings)
+    );
+
+    loadRecordings();
+
+}
+
+loadRecordings();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>OshiTV - ホーム</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header>
+
+<h1>🌟 OshiTV</h1>
+
+<p>推し活スケジュール管理</p>
+
+</header>
+
+<nav>
+
+<a href="index.html">🏠 ホーム</a>
+
+<a href="artists.html">⭐ 推し</a>
+
+<a href="schedule.html">📺 出演予定</a>
+
+<a href="recording.html">📼 録画</a>
+
+<a href="ticket.html">🎫 チケット</a>
+
+</nav>
+
+<main>
+
+<section class="card">
+
+<h2>📊 登録状況</h2>
+
+<div class="stats">
+
+<div class="stat-box">
+
+<h3 id="artistCount">0</h3>
+
+<p>推し</p>
+
+</div>
+
+<div class="stat-box">
+
+<h3 id="scheduleCount">0</h3>
+
+<p>出演予定</p>
+
+</div>
+
+<div class="stat-box">
+
+<h3 id="recordingCount">0</h3>
+
+<p>録画予定</p>
+
+</div>
+
+<div class="stat-box">
+
+<h3 id="ticketCount">0</h3>
+
+<p>チケット</p>
+
+</div>
+
+</div>
+
+</section>
+
+<section class="card">
+
+<h2>📅 今日の出演予定</h2>
+
+<ul id="todaySchedules">
+
+<li>今日の予定はありません</li>
+
+</ul>
+
+</section>
+
+<section class="card">
+
+<h2>⭐ 近い予定</h2>
+
+<ul id="recentSchedules">
+
+<li>予定がありません</li>
+
+</ul>
+
+</section>
+
+<section class="card">
+
+<h2>🎫 チケット情報</h2>
+
+<ul id="ticketList">
+
+<li>チケット情報はありません</li>
+
+</ul>
+
+</section>
+
+</main>
+
+<script>
+
+
+const artists =
+JSON.parse(localStorage.getItem("artists")) || [];
+
+
+
+const schedules =
+JSON.parse(localStorage.getItem("schedules")) || [];
+
+
+
+const recordings =
+JSON.parse(localStorage.getItem("recordings")) || [];
+
+
+
+const tickets =
+JSON.parse(localStorage.getItem("tickets")) || [];
+
+
+
+
+
+document.getElementById("artistCount").textContent =
+artists.length;
+
+
+
+document.getElementById("scheduleCount").textContent =
+schedules.length;
+
+
+
+document.getElementById("recordingCount").textContent =
+recordings.length;
+
+
+
+document.getElementById("ticketCount").textContent =
+tickets.length;
+
+
+
+
+
+
+
+// 今日の出演予定
+
+
+const today =
+new Date().toISOString().split("T")[0];
+
+
+
+const todayList =
+document.getElementById("todaySchedules");
+
+
+
+const todaySchedules =
+schedules.filter(item=>item.date===today);
+
+
+
+
+if(todaySchedules.length>0){
+
+
+todayList.innerHTML="";
+
+
+
+todaySchedules.forEach(item=>{
+
+
+const li =
+document.createElement("li");
+
+
+
+li.innerHTML =
+
+`
+<strong>${item.title}</strong><br>
+${item.time}
+`;
+
+
+
+todayList.appendChild(li);
+
+
+
+});
+
+
+}
+
+
+
+
+
+
+
+
+// 近い予定
+
+
+const recentList =
+document.getElementById("recentSchedules");
+
+
+
+const sortedSchedules =
+[...schedules].sort((a,b)=>{
+
+
+return new Date(a.date+" "+a.time)
+-
+new Date(b.date+" "+b.time);
+
+
+});
+
+
+
+
+if(sortedSchedules.length>0){
+
+
+
+recentList.innerHTML="";
+
+
+
+sortedSchedules.slice(0,5).forEach(item=>{
+
+
+const li =
+document.createElement("li");
+
+
+
+li.innerHTML =
+
+`
+<strong>${item.title}</strong><br>
+${item.date} ${item.time}
+`;
+
+
+
+recentList.appendChild(li);
+
+
+
+});
+
+
+
+}
+
+
+
+
+
+
+
+// チケット表示
+
+
+const ticketList =
+document.getElementById("ticketList");
+
+
+
+if(tickets.length>0){
+
+
+ticketList.innerHTML="";
+
+
+
+tickets.forEach(ticket=>{
+
+
+const li =
+document.createElement("li");
+
+
+
+li.innerHTML =
+
+`
+🎫 <strong>${ticket.name}</strong><br>
+推し：${ticket.artist}<br>
+締切：${ticket.limit}<br>
+状態：${ticket.status}
+`;
+
+
+
+ticketList.appendChild(li);
+
+
+
+});
+
+
+}
+
+
+
+</script>
+
+</body>
+
+</html>

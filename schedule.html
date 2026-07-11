@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OshiTV - 出演予定</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>📺 出演予定</h1>
+</header>
+
+<nav>
+    <a href="index.html">🏠 ホーム</a>
+    <a href="artists.html">⭐ 推し</a>
+    <a href="schedule.html">📺 出演予定</a>
+    <a href="recording.html">📼 録画</a>
+</nav>
+
+<main>
+
+<section class="card">
+    <h2>出演予定を登録</h2>
+
+```
+<input type="text" id="artist" placeholder="推し名">
+
+<input type="text" id="title" placeholder="番組名">
+
+<input type="date" id="date">
+
+<input type="time" id="time">
+
+<input type="text" id="memo" placeholder="メモ">
+
+<button onclick="addSchedule()">
+    登録
+</button>
+```
+
+</section>
+
+<section class="card">
+    <h2>検索</h2>
+
+```
+<input
+    type="text"
+    id="search"
+    placeholder="推し名・番組名で検索"
+    onkeyup="loadSchedules()">
+```
+
+</section>
+
+<section class="card">
+    <h2>出演予定一覧</h2>
+
+```
+<ul id="scheduleList"></ul>
+```
+
+</section>
+
+</main>
+
+<script>
+
+function loadSchedules(){
+
+    let schedules =
+        JSON.parse(localStorage.getItem("schedules")) || [];
+
+    schedules.sort((a,b)=>{
+        return new Date(a.date + " " + a.time)
+             - new Date(b.date + " " + b.time);
+    });
+
+    const keyword =
+        document.getElementById("search").value.toLowerCase();
+
+    if(keyword){
+
+        schedules = schedules.filter(item =>
+
+            item.title.toLowerCase().includes(keyword) ||
+
+            item.artist.toLowerCase().includes(keyword)
+
+        );
+
+    }
+
+    const list =
+        document.getElementById("scheduleList");
+
+    list.innerHTML = "";
+
+    if(schedules.length === 0){
+
+        list.innerHTML =
+        "<li>予定がありません</li>";
+
+        return;
+    }
+
+    schedules.forEach((item,index)=>{
+
+        const li =
+            document.createElement("li");
+
+        li.innerHTML = `
+            <strong>⭐ ${item.artist}</strong><br><br>
+
+            📺 ${item.title}<br>
+            📅 ${item.date}<br>
+            🕒 ${item.time}<br>
+            📝 ${item.memo}<br><br>
+
+            <button onclick="deleteSchedule(${index})">
+                削除
+            </button>
+        `;
+
+        list.appendChild(li);
+
+    });
+
+}
+
+function addSchedule(){
+
+    const artist =
+        document.getElementById("artist").value;
+
+    const title =
+        document.getElementById("title").value;
+
+    const date =
+        document.getElementById("date").value;
+
+    const time =
+        document.getElementById("time").value;
+
+    const memo =
+        document.getElementById("memo").value;
+
+    if(!artist || !title){
+
+        alert("推し名と番組名を入力してください");
+
+        return;
+    }
+
+    const schedules =
+        JSON.parse(localStorage.getItem("schedules")) || [];
+
+    schedules.push({
+        artist,
+        title,
+        date,
+        time,
+        memo
+    });
+
+    localStorage.setItem(
+        "schedules",
+        JSON.stringify(schedules)
+    );
+
+    document.getElementById("artist").value = "";
+    document.getElementById("title").value = "";
+    document.getElementById("date").value = "";
+    document.getElementById("time").value = "";
+    document.getElementById("memo").value = "";
+
+    loadSchedules();
+
+}
+
+function deleteSchedule(index){
+
+    let schedules =
+        JSON.parse(localStorage.getItem("schedules")) || [];
+
+    schedules.splice(index,1);
+
+    localStorage.setItem(
+        "schedules",
+        JSON.stringify(schedules)
+    );
+
+    loadSchedules();
+
+}
+
+loadSchedules();
+
+</script>
+
+</body>
+</html>

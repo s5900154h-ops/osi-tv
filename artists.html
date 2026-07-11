@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OshiTV - 推し管理</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>⭐ 推し管理</h1>
+</header>
+
+<nav>
+    <a href="index.html">🏠 ホーム</a>
+    <a href="artists.html">⭐ 推し</a>
+    <a href="schedule.html">📺 出演予定</a>
+    <a href="recording.html">📼 録画</a>
+</nav>
+
+<main>
+
+<section class="card">
+
+```
+<h2>推しを追加</h2>
+
+<input type="text" id="artistName" placeholder="アーティスト名">
+
+<button onclick="addArtist()">
+    追加
+</button>
+```
+
+</section>
+
+<section class="card">
+
+```
+<h2>登録済みの推し</h2>
+
+<ul id="artistList"></ul>
+```
+
+</section>
+
+</main>
+
+<script src="app.js"></script>
+
+<script>
+
+function loadArtists(){
+
+    const artists =
+        JSON.parse(localStorage.getItem("artists")) || [];
+
+    const list =
+        document.getElementById("artistList");
+
+    list.innerHTML = "";
+
+    if(artists.length === 0){
+
+        list.innerHTML =
+        "<li>まだ登録されていません</li>";
+
+        return;
+    }
+
+    artists.forEach((artist,index)=>{
+
+        const li =
+            document.createElement("li");
+
+        li.innerHTML =
+        `
+        ${artist}
+        <button onclick="deleteArtist(${index})">
+            削除
+        </button>
+        `;
+
+        list.appendChild(li);
+
+    });
+
+}
+
+function addArtist(){
+
+    const input =
+        document.getElementById("artistName");
+
+    const name =
+        input.value.trim();
+
+    if(!name){
+        return;
+    }
+
+    const artists =
+        JSON.parse(localStorage.getItem("artists")) || [];
+
+    artists.push(name);
+
+    localStorage.setItem(
+        "artists",
+        JSON.stringify(artists)
+    );
+
+    input.value = "";
+
+    loadArtists();
+
+}
+
+function deleteArtist(index){
+
+    const artists =
+        JSON.parse(localStorage.getItem("artists")) || [];
+
+    artists.splice(index,1);
+
+    localStorage.setItem(
+        "artists",
+        JSON.stringify(artists)
+    );
+
+    loadArtists();
+
+}
+
+loadArtists();
+
+</script>
+
+</body>
+</html>
